@@ -1,1 +1,291 @@
 
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Black Portfolio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Header / Intro */
+    header {
+      border-bottom: 1px solid #27272a;
+      padding-bottom: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: #a1a1aa;
+    }
+
+    /* Single Action Button */
+    .action-area {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    #clickHereBtn {
+      background-color: #ffffff;
+      color: #09090b;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    #clickHereBtn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    #clickHereBtn:active {
+      transform: translateY(0);
+    }
+
+    .status {
+      color: #a1a1aa;
+      font-size: 0.95rem;
+    }
+
+    /* Sequential Pictures Grid (1 Portrait + 1 Landscape) */
+    .gallery {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 680px) {
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .photo-card {
+      background-color: #141417;
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .photo-card.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .photo-card img {
+      width: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Portrait aspect ratio */
+    .photo-card.portrait img {
+      aspect-ratio: 3 / 4;
+    }
+
+    /* Landscape aspect ratio */
+    .photo-card.landscape img {
+      aspect-ratio: 16 / 10;
+    }
+
+    .photo-caption {
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+      color: #e4e4e7;
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #27272a;
+      color: #71717a;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>My Self Portfolio</h1>
+      <p>Understanding the Self</p>
+    </header>
+
+    <div class="action-area">
+      <button id="clickHereBtn" type="button">Click for the Suprise!</button>
+      <span class="status" id="statusText"></span>
+    </div>
+
+    <section class="gallery" id="gallery"></section>
+
+    <footer>
+      <p>&copy; 2026 Carl James Bon. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    // 1 Portrait and 1 Landscape picture
+    const pictures = [
+      {
+        src: "Untitled58_20261124172006.png",
+        caption: "",
+        orientation: "portrait"
+      },
+      {
+        src: "Untitled58_20261127110428.png",
+        caption: "Table of Contents",
+        orientation: "portrait"
+      },
+      {
+        src: "Untitled57_20261127111208.png",
+        caption: "",
+        orientation: "portrait"
+      },
+      {
+        src: "Untitled60_20261126173030.png",
+        caption: "The Journey of Understanding the Self",
+        orientation: "portrait"
+      },
+      {
+        src: "",
+        caption: "Representations and Conceptualizations of the Self",
+        orientation: "portrait"
+      },
+      {
+        src: "Untitled67_20261126174816.png",
+        caption: "The Social Self",
+        orientation: "portrait"
+      },
+      {
+        src: "Untitled63_20261127093457.png",
+        caption: "Self in Society",
+        orientation: "landscape"
+      },
+      {
+        src: "Untitled59_20261126175536.png",
+        caption: "Body and Identity",
+        orientation: "portrait"
+      },
+      {
+        src: "",
+        caption: "Self and Possessions",
+        orientation: "landscape"
+      },
+      {
+        src: "Untitled59_20261126174750.png",
+        caption: "Faith and Meaning",
+        orientation: "portrait"
+      },
+      {
+        src: "",
+        caption: "Filipino Identity",
+        orientation: "portrait"
+      },
+      {
+        src: "",
+        caption: "Online Identity",
+        orientation: "portrait"
+      },
+      {
+        src: "",
+        caption: "My Ongoing Journey",
+        orientation: "Portrait"
+
+      }
+    ];
+
+    const btn = document.getElementById("clickHereBtn");
+    const gallery = document.getElementById("gallery");
+    const statusText = document.getElementById("statusText");
+
+    let currentIndex = 0;
+    let isAnimating = false;
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function resetGallery() {
+      gallery.innerHTML = "";
+      currentIndex = 0;
+      statusText.textContent = `0 / ${pictures.length} pictures shown`;
+      btn.textContent = "Click Me!";
+    }
+
+    btn.addEventListener("click", async () => {
+      if (isAnimating) return;
+
+      // Reset if both pictures are already shown
+      if (currentIndex >= pictures.length) {
+        resetGallery();
+        return;
+      }
+
+      isAnimating = true;
+      btn.disabled = true;
+
+      while (currentIndex < pictures.length) {
+        const item = pictures[currentIndex];
+
+        const card = document.createElement("div");
+        card.className = `photo-card ${item.orientation}`;
+        card.innerHTML = `
+          <img src="${item.src}" alt="${item.caption}" onerror="this.src='https://via.placeholder.com/800x600?text=Image+Not+Found'" />
+          <div class="photo-caption">${item.caption}</div>
+        `;
+
+        gallery.appendChild(card);
+
+        requestAnimationFrame(() => {
+          card.classList.add("show");
+        });
+
+        currentIndex++;
+        statusText.textContent = `${currentIndex} / ${pictures.length} pictures shown`;
+
+        if (currentIndex < pictures.length) {
+          await sleep(500);
+        }
+      }
+
+      btn.textContent = "Click me to close";
+      btn.disabled = false;
+      isAnimating = false;
+    });
+  </script>
+
+</body>
+</html>
